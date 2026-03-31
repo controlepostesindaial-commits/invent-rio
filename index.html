@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventário de Postes</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f5f5f5;
+            color: #333;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+        header {
+            background-color: #C2185B;
+            color: white;
+            padding: 10px;
+            text-align: center;
+            font-size: 1.5em;
+        }
+        .container {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+        .sidebar {
+            width: 250px;
+            background-color: #fff;
+            border-right: 1px solid #ccc;
+            display: flex;
+            flex-direction: column;
+            padding: 10px;
+        }
+        .sidebar button {
+            background-color: #C2185B;
+            color: white;
+            border: none;
+            padding: 10px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+        .sidebar button:hover {
+            background-color: #a31545;
+        }
+        .item-list {
+            flex: 1;
+            overflow-y: auto;
+            list-style: none;
+            padding: 0;
+        }
+        .item-list li {
+            padding: 10px;
+            border-bottom: 1px solid #ccc;
+            cursor: pointer;
+        }
+        .item-list li:hover {
+            background-color: #eee;
+        }
+        .main {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+        }
+        .form {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        .form label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        .form input, .form select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        .buttons {
+            grid-column: span 2;
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        .buttons button {
+            background-color: #C2185B;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+        .buttons button:hover {
+            background-color: #a31545;
+        }
+        .sync-btn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background-color: #C2185B;
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2em;
+        }
+        .sync-btn:hover {
+            background-color: #a31545;
+        }
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+            }
+            .sidebar {
+                width: 100%;
+                height: 200px;
+            }
+            .form {
+                grid-template-columns: 1fr;
+            }
+            .buttons {
+                grid-column: span 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>INVENTÁRIO</header>
+    <div class="container">
+        <div class="sidebar">
+            <button id="new-item">+ Novo</button>
+            <ul class="item-list" id="item-list"></ul>
+        </div>
+        <div class="main">
+            <form id="item-form" class="form" style="display: none;">
+                <div>
+                    <label for="tipo">TIPO</label>
+                    <select id="tipo" required>
+                        <option value="">Selecione</option>
+                        <option value="Circular">Circular</option>
+                        <option value="Duplo T">Duplo T</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="carga">CARGA</label>
+                    <select id="carga" required>
+                        <option value="">Selecione</option>
+                        <option value="100">100</option>
+                        <option value="150">150</option>
+                        <option value="200">200</option>
+                        <option value="300">300</option>
+                        <option value="400">400</option>
+                        <option value="600">600</option>
+                        <option value="800">800</option>
+                        <option value="1000">1000</option>
+                        <option value="1200">1200</option>
+                        <option value="1500">1500</option>
+                        <option value="2000">2000</option>
+                        <option value="2500">2500</option>
+                        <option value="3000">3000</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="local">LOCAL</label>
+                    <select id="local" required>
+                        <option value="">Selecione</option>
+                        <option value="00. SEM LOCAL DEFINIDO">00. SEM LOCAL DEFINIDO"</option>
+                        <option value="01. FÁBRICA SETOR 1">01. FÁBRICA SETOR 1</option>
+                        <option value="02. FÁBRICA SETOR 2">02. FÁBRICA SETOR 2</option>
+                        <option value="03. FÁBRICA SETOR 3">03. FÁBRICA SETOR 3</option>
+                        <option value="04. FÁBRICA SETOR 4">04. FÁBRICA SETOR 4</option>
+                        <option value="05. FÁBRICA SETOR 5">05. FÁBRICA SETOR 5</option>
+                        <option value="06. FÁBRICA SETOR 6">06. FÁBRICA SETOR 6</option>
+                        <option value="07. FÁBRICA SETOR 7">07. FÁBRICA SETOR 7</option>
+                        <option value="08. FÁBRICA SETOR 8">08. FÁBRICA SETOR 8</option>
+                        <option value="09. FÁBRICA SETOR 9">09. FÁBRICA SETOR 9</option>
+                        <option value="10. PÁTIO PARADÃO">10. PÁTIO PARADÃO</option>
+                        <option value="11. PÁTIO ESTRADINHA">11. PÁTIO ESTRADINHA</option>
+                        <option value="12. PÁTIO AVENIDA">12. PÁTIO AVENIDA</option>
+                        <option value="13. PÁTIO RODEIO (INATIVO)">13. PÁTIO RODEIO (INATIVO)</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="tamanho">TAMANHO</label>
+                    <input type="number" id="tamanho" required>
+                </div>
+                <div>
+                    <label for="concessionaria">CONCESSIONÁRIA</label>
+                    <select id="concessionaria" required>
+                        <option value="">Selecione</option>
+                        <option value="Neoenergia/Coelba/Elektro">Neoenergia/Coelba/Elektro</option>
+                        <option value="Energisa">Energisa</option>
+                        <option value="RGE">RGE</option>
+                        <option value="Celesc">Celesc</option>
+                        <option value="Equatorial">Equatorial</option>
+                        <option value="Demei">Demeio</option>
+                        <option value="Eletrocar">Eletrocar</option>
+                        <option value="Chapa Branca">Chapa Branca</option>
+                        <option value="CEREJ">CEREJ</option>
+                        <option value="CPFL">CPFL</option>
+                        <option value="CERIL">CERIL</option>
+                        <option value="VITAL">VITAL</option>
+                        <option value="CEMIG">CEMIG</option>
+                        <option value="COPEL">COPEL</option>
+
+                        <option value="Outra">Outra</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="quantidade">QUANTIDADE</label>
+                    <input type="number" id="quantidade" required>
+                </div>
+                <div class="buttons">
+                    <button type="submit" id="save-btn">Salvar novo</button>
+                    <button type="button" id="edit-btn" style="display: none;">Editar</button>
+                    <button type="button" id="delete-btn" style="display: none;">Excluir item</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <button class="sync-btn" id="sync-btn">🔄</button>
+    <script>
+        // IndexedDB setup
+        const dbName = 'InventarioDB';
+        const storeName = 'itens';
+        let db;
+        const request = indexedDB.open(dbName, 1);
+        request.onerror = () => console.error('Erro ao abrir IndexedDB');
+        request.onsuccess = (event) => {
+            db = event.target.result;
+            loadItems();
+        };
+        request.onupgradeneeded = (event) => {
+            db = event.target.result;
+            if (!db.objectStoreNames.contains(storeName)) {
+                db.createObjectStore(storeName, { keyPath: 'id', autoIncrement: true });
+            }
+        };
+
+        // Load items from IndexedDB
+        function loadItems() {
+            const transaction = db.transaction([storeName], 'readonly');
+            const store = transaction.objectStore(storeName);
+            const request = store.getAll();
+            request.onsuccess = () => {
+                const items = request.result;
+                displayItems(items);
+            };
+        }
+
+        // Display items in sidebar
+        function displayItems(items) {
+            const list = document.getElementById('item-list');
+            list.innerHTML = '';
+            items.forEach(item => {
+                const li = document.createElement('li');
+                li.textContent = `${item.tipo} - ${item.local} - ${item.quantidade}`;
+                li.onclick = () => loadItem(item);
+                list.appendChild(li);
+            });
+        }
+
+        // Load item into form
+        function loadItem(item) {
+            document.getElementById('tipo').value = item.tipo;
+            document.getElementById('carga').value = item.carga;
+            document.getElementById('local').value = item.local;
+            document.getElementById('tamanho').value = item.tamanho;
+            document.getElementById('concessionaria').value = item.concessionaria;
+            document.getElementById('quantidade').value = item.quantidade;
+            document.getElementById('item-form').style.display = 'grid';
+            document.getElementById('save-btn').style.display = 'none';
+            document.getElementById('edit-btn').style.display = 'inline-block';
+            document.getElementById('delete-btn').style.display = 'inline-block';
+            currentItem = item;
+        }
+
+        let currentItem = null;
+
+        // New item
+        document.getElementById('new-item').onclick = () => {
+            document.getElementById('item-form').reset();
+            document.getElementById('item-form').style.display = 'grid';
+            document.getElementById('save-btn').style.display = 'inline-block';
+            document.getElementById('edit-btn').style.display = 'none';
+            document.getElementById('delete-btn').style.display = 'none';
+            currentItem = null;
+        };
+
+        // Save new item
+        document.getElementById('item-form').onsubmit = (e) => {
+            e.preventDefault();
+            const item = {
+                tipo: document.getElementById('tipo').value,
+                carga: document.getElementById('carga').value,
+                local: document.getElementById('local').value,
+                tamanho: parseInt(document.getElementById('tamanho').value),
+                concessionaria: document.getElementById('concessionaria').value,
+                quantidade: parseInt(document.getElementById('quantidade').value),
+            };
+            const transaction = db.transaction([storeName], 'readwrite');
+            const store = transaction.objectStore(storeName);
+            store.add(item);
+            transaction.oncomplete = () => {
+                loadItems();
+                document.getElementById('item-form').style.display = 'none';
+            };
+        };
+
+        // Edit item
+        document.getElementById('edit-btn').onclick = () => {
+            if (!currentItem) return;
+            const item = {
+                id: currentItem.id,
+                tipo: document.getElementById('tipo').value,
+                carga: document.getElementById('carga').value,
+                local: document.getElementById('local').value,
+                tamanho: parseInt(document.getElementById('tamanho').value),
+                concessionaria: document.getElementById('concessionaria').value,
+                quantidade: parseInt(document.getElementById('quantidade').value),
+            };
+            const transaction = db.transaction([storeName], 'readwrite');
+            const store = transaction.objectStore(storeName);
+            store.put(item);
+            transaction.oncomplete = () => {
+                loadItems();
+                document.getElementById('item-form').style.display = 'none';
+            };
+        };
+
+        // Delete item
+        document.getElementById('delete-btn').onclick = () => {
+            if (!currentItem) return;
+            const transaction = db.transaction([storeName], 'readwrite');
+            const store = transaction.objectStore(storeName);
+            store.delete(currentItem.id);
+            transaction.oncomplete = () => {
+                loadItems();
+                document.getElementById('item-form').style.display = 'none';
+            };
+        };
+
+        // Sync with Google Sheets
+        document.getElementById('sync-btn').onclick = async () => {
+            if (!navigator.onLine) {
+                alert('Sem conexão com a internet.');
+                return;
+            }
+            const transaction = db.transaction([storeName], 'readonly');
+            const store = transaction.objectStore(storeName);
+            const request = store.getAll();
+            request.onsuccess = async () => {
+                const items = request.result;
+                try {
+                    const response = await fetch('https://script.google.com/macros/s/YOUR_SCRIPT_ID/exec', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ data: items }),
+                    });
+                    if (response.ok) {
+                        alert('Dados sincronizados com sucesso!');
+                    } else {
+                        alert('Erro ao sincronizar.');
+                    }
+                } catch (error) {
+                    console.error('Erro:', error);
+                    alert('Erro ao sincronizar.');
+                }
+            };
+        };
+
+        // Service Worker registration
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('sw.js').then(() => console.log('SW registrado')).catch(err => console.log('Erro SW:', err));
+        }
+
+        // PWA Manifest (inline)
+        const manifest = {
+            "name": "Inventário de Postes",
+            "short_name": "Inventário",
+            "start_url": "/",
+            "display": "standalone",
+            "background_color": "#f5f5f5",
+            "theme_color": "#C2185B",
+            "icons": [
+                {
+                    "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23C2185B'/></svg>",
+                    "sizes": "192x192",
+                    "type": "image/svg+xml"
+                }
+            ]
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('link');
+        link.rel = 'manifest';
+        link.href = url;
+        document.head.appendChild(link);
+    </script>
+    <!-- Instruções para hospedagem e Apps Script -->
+    <!-- Para hospedar no GitHub Pages: -->
+    <!-- 1. Crie um repositório no GitHub. -->
+    <!-- 2. Faça upload deste arquivo HTML como index.html. -->
+    <!-- 3. Ative o GitHub Pages nas configurações do repositório. -->
+    <!-- Para criar o Apps Script para sync: -->
+    <!-- 1. Acesse script.google.com e crie um novo projeto. -->
+    <!-- 2. Substitua o código padrão pelo seguinte: -->
+    <!-- function doPost(e) { -->
+    <!--   const data = JSON.parse(e.postData.contents).data; -->
+    <!--   const sheet = SpreadsheetApp.getActiveSheet(); -->
+    <!--   data.forEach(item => { -->
+    <!--     sheet.appendRow([item.tipo, item.carga, item.local, item.tamanho, item.concessionaria, item.quantidade]); -->
+    <!--   }); -->
+    <!--   return ContentService.createTextOutput('OK'); -->
+    <!-- } -->
+    <!-- 3. Publique como web app e substitua YOUR_SCRIPT_ID no código. -->
+</body>
+</html>
